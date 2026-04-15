@@ -176,10 +176,106 @@ class ApiService {
     return url;
   }
 
+  // ── Prodi Detail ──
+  static Future<Map<String, dynamic>> getProdiDetail({
+    int page = 1,
+    int perPage = 50,
+    String? search,
+    List<String>? rumpun,
+    String? jenjang,
+    String? akreditasi,
+    String? ptnPts,
+    String? ptkin,
+    String? dikti,
+    String? provinsi,
+    String? keterangan,
+    String? pt,
+    String sortBy = 'nama_prodi',
+    String sortOrder = 'asc',
+  }) async {
+    final params = <String, dynamic>{
+      'page': page.toString(),
+      'per_page': perPage.toString(),
+      'sort_by': sortBy,
+      'sort_order': sortOrder,
+    };
+    if (search != null && search.isNotEmpty) params['search'] = search;
+    if (jenjang != null) params['jenjang'] = jenjang;
+    if (akreditasi != null) params['akreditasi'] = akreditasi;
+    if (ptnPts != null) params['ptn_pts'] = ptnPts;
+    if (ptkin != null) params['ptkin_non_ptkin'] = ptkin;
+    if (dikti != null) params['dikti_diktis'] = dikti;
+    if (provinsi != null) params['provinsi'] = provinsi;
+    if (keterangan != null) params['keterangan'] = keterangan;
+    if (pt != null) params['pt'] = pt;
+
+    var uri = Uri.parse('$baseUrl/api/prodi-detail').replace(queryParameters: params);
+    if (rumpun != null && rumpun.isNotEmpty) {
+      final rumpunParams = rumpun.map((r) => 'rumpun=$r').join('&');
+      uri = Uri.parse('${uri.toString()}&$rumpunParams');
+    }
+    final response = await http.get(uri, headers: _headers);
+    return _handleResponse(response);
+  }
+
+  static Future<Map<String, dynamic>> getProdiDetailFilters() async {
+    final response = await http.get(Uri.parse('$baseUrl/api/prodi-detail/filters'), headers: _headers);
+    return _handleResponse(response);
+  }
+
+  static Future<Map<String, dynamic>> getProdiDetailStats() async {
+    final response = await http.get(Uri.parse('$baseUrl/api/prodi-detail/stats'), headers: _headers);
+    return _handleResponse(response);
+  }
+
+  static String getProdiDetailExportUrl({
+    String? search,
+    List<String>? rumpun,
+    String? jenjang,
+    String? akreditasi,
+    String? ptnPts,
+    String? ptkin,
+    String? dikti,
+    String? provinsi,
+    String? pt,
+  }) {
+    final params = <String, String>{};
+    if (search != null && search.isNotEmpty) params['search'] = search;
+    if (jenjang != null) params['jenjang'] = jenjang;
+    if (akreditasi != null) params['akreditasi'] = akreditasi;
+    if (ptnPts != null) params['ptn_pts'] = ptnPts;
+    if (ptkin != null) params['ptkin_non_ptkin'] = ptkin;
+    if (dikti != null) params['dikti_diktis'] = dikti;
+    if (provinsi != null) params['provinsi'] = provinsi;
+    if (pt != null) params['pt'] = pt;
+
+    var url = '$baseUrl/api/prodi-detail/export';
+    if (params.isNotEmpty) {
+      url += '?${params.entries.map((e) => '${e.key}=${e.value}').join('&')}';
+    }
+    if (rumpun != null && rumpun.isNotEmpty) {
+      final sep = params.isEmpty ? '?' : '&';
+      url += '$sep${rumpun.map((r) => 'rumpun=$r').join('&')}';
+    }
+    return url;
+  }
+
+  static Future<Map<String, dynamic>> purgeProdiDetail() async {
+    final response = await http.delete(Uri.parse('$baseUrl/api/prodi-detail/purge'), headers: _headers);
+    return _handleResponse(response);
+  }
+
   // ── Scraping ──
-  static Future<Map<String, dynamic>> startScraping(List<String> prodiFilter, {List<String>? semesters}) async {
+  static Future<Map<String, dynamic>> startScraping(
+    List<String> prodiFilter, {
+    List<String>? semesters,
+    String? ptFilter,
+  }) async {
     final body = <String, dynamic>{'prodi_filter': prodiFilter};
     if (semesters != null) body['semesters'] = semesters;
+    if (ptFilter != null && ptFilter.trim().isNotEmpty) {
+      body['pt_filter'] = ptFilter.trim();
+    }
     final response = await http.post(
       Uri.parse('$baseUrl/api/scrape/start'),
       headers: _headers,
@@ -257,7 +353,16 @@ class ApiService {
 
   // ── Helpers ──
   static Map<String, dynamic> _handleResponse(http.Response response) {
-    final body = jsonDecode(response.body);
+    Map<String, dynamic> body;
+    try {
+      body = jsonDecode(response.body);
+    } catch (_) {
+      // Server returned non-JSON (e.g. plain "Internal Server Error")
+      throw ApiException(
+        statusCode: response.statusCode,
+        message: response.body.isNotEmpty ? response.body : 'Server error ${response.statusCode}',
+      );
+    }
     if (response.statusCode >= 200 && response.statusCode < 300) return body;
     throw ApiException(
       statusCode: response.statusCode,

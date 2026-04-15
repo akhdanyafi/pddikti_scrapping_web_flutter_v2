@@ -32,8 +32,8 @@ class _DashboardPageState extends State<DashboardPage> with AutomaticKeepAliveCl
       if (mounted) setState(() { _stats = stats; _loading = false; });
     } on ApiException catch (e) {
       if (mounted) setState(() { _error = e.message; _loading = false; });
-    } catch (_) {
-      if (mounted) setState(() { _error = 'Gagal memuat data'; _loading = false; });
+    } catch (e) {
+      if (mounted) setState(() { _error = 'Gagal memuat data: $e'; _loading = false; });
     }
   }
 

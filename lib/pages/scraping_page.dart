@@ -17,6 +17,7 @@ class _ScrapingPageState extends State<ScrapingPage> with AutomaticKeepAliveClie
   List<String> _rumpunOptions = [];
   final Set<String> _selectedRumpun = {};
   final _searchCtl = TextEditingController();
+  final _ptFilterCtl = TextEditingController();
   String _searchQuery = '';
 
   final _state = ScrapingState.instance;
@@ -49,6 +50,7 @@ class _ScrapingPageState extends State<ScrapingPage> with AutomaticKeepAliveClie
   void dispose() {
     _state.removeListener(_onStateChanged);
     _searchCtl.dispose();
+    _ptFilterCtl.dispose();
     _logScrollCtl.dispose();
     super.dispose();
   }
@@ -101,7 +103,10 @@ class _ScrapingPageState extends State<ScrapingPage> with AutomaticKeepAliveClie
     }
     setState(() => _starting = true);
     try {
-      final r = await ApiService.startScraping(_selectedRumpun.toList());
+      final r = await ApiService.startScraping(
+        _selectedRumpun.toList(),
+        ptFilter: _ptFilterCtl.text,
+      );
       _state.startJob(r['job_id']);
       setState(() => _starting = false);
     } on ApiException catch (e) {
@@ -186,6 +191,25 @@ class _ScrapingPageState extends State<ScrapingPage> with AutomaticKeepAliveClie
             ) : null,
           ),
         ),
+        const SizedBox(height: 10),
+        TextField(
+          controller: _ptFilterCtl,
+          enabled: !_state.isScraping,
+          decoration: InputDecoration(
+            hintText: 'Filter universitas/kampus... (contoh: "IAIN KENDARI")',
+            prefixIcon: const Icon(Icons.account_balance_rounded, size: 20),
+            suffixIcon: _ptFilterCtl.text.isNotEmpty
+                ? IconButton(
+                    icon: const Icon(Icons.close, size: 18),
+                    onPressed: () {
+                      _ptFilterCtl.clear();
+                      setState(() {});
+                    },
+                  )
+                : null,
+          ),
+          onChanged: (_) => setState(() {}),
+        ),
         const SizedBox(height: 16),
         // Rumpun chips
         if (_loadingRumpun)
@@ -220,7 +244,10 @@ class _ScrapingPageState extends State<ScrapingPage> with AutomaticKeepAliveClie
         Row(children: [
           if (_selectedRumpun.isNotEmpty && !_state.isScraping)
             TextButton.icon(
-              onPressed: () => setState(() => _selectedRumpun.clear()),
+              onPressed: () => setState(() {
+                _selectedRumpun.clear();
+                _ptFilterCtl.clear();
+              }),
               icon: const Icon(Icons.clear_all, size: 18),
               label: const Text('Hapus Semua'),
               style: TextButton.styleFrom(foregroundColor: AppTheme.textSecondary),

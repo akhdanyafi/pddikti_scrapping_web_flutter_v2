@@ -20,6 +20,7 @@ class _DosenPageState extends State<DosenPage> with AutomaticKeepAliveClientMixi
   bool _loadingStats = true;
   bool _purging = false;
   String? _error;
+  final Map<String, Set<String>> _columnFilters = {};
 
   final _searchCtl = TextEditingController();
   final _tableVerticalCtl = ScrollController();
@@ -96,6 +97,7 @@ class _DosenPageState extends State<DosenPage> with AutomaticKeepAliveClientMixi
           _total = pag['total'] ?? 0;
           _loading = false;
           _error = null;
+          _columnFilters.clear();
         });
       }
     } on ApiException catch (e) {
@@ -105,10 +107,10 @@ class _DosenPageState extends State<DosenPage> with AutomaticKeepAliveClientMixi
           _loading = false;
         });
       }
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
         setState(() {
-          _error = 'Gagal memuat data';
+          _error = 'Gagal memuat data: $e';
           _loading = false;
         });
       }
@@ -133,9 +135,134 @@ class _DosenPageState extends State<DosenPage> with AutomaticKeepAliveClientMixi
       _selGender = null;
       _selPendidikan = null;
       _selStatus = null;
+      _columnFilters.clear();
       _searchCtl.clear();
     });
     _search();
+  }
+
+  bool get _hasColumnFilters => _columnFilters.isNotEmpty;
+
+  List<dynamic> get _visibleDosen {
+    if (!_hasColumnFilters) return _dosen;
+    return _dosen.where((row) {
+      for (final entry in _columnFilters.entries) {
+        final value = (row[entry.key] ?? '').toString();
+        if (!entry.value.contains(value)) return false;
+      }
+      return true;
+    }).toList();
+  }
+
+  Widget _columnHeader(String label, String field) {
+    final active = _columnFilters[field]?.isNotEmpty ?? false;
+    return InkWell(
+      onTap: () => _showColumnFilter(field, label),
+      borderRadius: BorderRadius.circular(4),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(label),
+          const SizedBox(width: 4),
+          Icon(
+            active ? Icons.filter_alt_rounded : Icons.filter_alt_outlined,
+            size: 14,
+            color: active ? AppTheme.primary : AppTheme.textMuted,
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showColumnFilter(String field, String label) {
+    final uniqueValues = _dosen
+        .map((d) => (d[field] ?? '').toString())
+        .toSet()
+        .toList()
+      ..sort();
+
+    if (uniqueValues.isEmpty) return;
+
+    Set<String> selected = Set<String>.from(_columnFilters[field] ?? {});
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppTheme.surface,
+        title: Text('Filter: $label'),
+        content: StatefulBuilder(
+          builder: (ctx2, setLocal) {
+            return SizedBox(
+              width: 320,
+              height: 380,
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => setLocal(() => selected = Set<String>.from(uniqueValues)),
+                          child: const Text('Pilih Semua'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => setLocal(() => selected = <String>{}),
+                          child: const Text('Kosongkan'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: ListView.builder(
+                      itemCount: uniqueValues.length,
+                      itemBuilder: (_, i) {
+                        final val = uniqueValues[i];
+                        return CheckboxListTile(
+                          dense: true,
+                          value: selected.contains(val),
+                          onChanged: (checked) {
+                            setLocal(() {
+                              if (checked == true) {
+                                selected.add(val);
+                              } else {
+                                selected.remove(val);
+                              }
+                            });
+                          },
+                          title: Text(
+                            val.isEmpty ? '(kosong)' : val,
+                            style: GoogleFonts.inter(fontSize: 13),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
+          ElevatedButton(
+            onPressed: () {
+              setState(() {
+                if (selected.isEmpty || selected.length == uniqueValues.length) {
+                  _columnFilters.remove(field);
+                } else {
+                  _columnFilters[field] = selected;
+                }
+              });
+              Navigator.pop(ctx);
+            },
+            child: const Text('Terapkan'),
+          ),
+        ],
+      ),
+    );
   }
 
   void _export() {
@@ -323,6 +450,7 @@ class _DosenPageState extends State<DosenPage> with AutomaticKeepAliveClientMixi
   }
 
   Widget _buildTablePanel(double pad, double tableHeight) {
+    final visibleRows = _visibleDosen;
     return Container(
       height: tableHeight,
       margin: const EdgeInsets.only(bottom: 12),
@@ -348,7 +476,20 @@ class _DosenPageState extends State<DosenPage> with AutomaticKeepAliveClientMixi
                         style: GoogleFonts.inter(color: AppTheme.textMuted),
                       ),
                     )
-                  : _buildTable(0),
+                  : Column(
+                      children: [
+                        Expanded(
+                          child: visibleRows.isEmpty
+                              ? Center(
+                                  child: Text(
+                                    'Tidak ada data sesuai filter kolom',
+                                    style: GoogleFonts.inter(color: AppTheme.textMuted),
+                                  ),
+                                )
+                              : _buildTable(0, visibleRows),
+                        ),
+                      ],
+                    ),
     );
   }
 
@@ -357,7 +498,8 @@ class _DosenPageState extends State<DosenPage> with AutomaticKeepAliveClientMixi
         _selJabatan != null ||
         _selGender != null ||
         _selPendidikan != null ||
-        _selStatus != null;
+        _selStatus != null ||
+        _hasColumnFilters;
   }
 
   Widget _buildHeaderText(bool isWide) {
@@ -683,7 +825,7 @@ class _DosenPageState extends State<DosenPage> with AutomaticKeepAliveClientMixi
     );
   }
 
-  Widget _buildTable(double pad) {
+  Widget _buildTable(double pad, List<dynamic> tableRows) {
     return Scrollbar(
       controller: _tableVerticalCtl,
       thumbVisibility: true,
@@ -704,18 +846,19 @@ class _DosenPageState extends State<DosenPage> with AutomaticKeepAliveClientMixi
                 return null;
               }),
               columnSpacing: 20,
-              columns: const [
+              columns: [
                 DataColumn(label: Text('No')),
-                DataColumn(label: Text('Nama')),
-                DataColumn(label: Text('NIDN')),
-                DataColumn(label: Text('Perguruan Tinggi')),
-                DataColumn(label: Text('Rumpun Prodi')),
-                DataColumn(label: Text('Jabatan')),
-                DataColumn(label: Text('Pendidikan')),
-                DataColumn(label: Text('Gender')),
-                DataColumn(label: Text('Status')),
+                DataColumn(label: _columnHeader('Nama', 'nama')),
+                DataColumn(label: _columnHeader('NIDN', 'nidn')),
+                DataColumn(label: _columnHeader('Perguruan Tinggi', 'perguruan_tinggi')),
+                DataColumn(label: _columnHeader('Program Studi', 'program_studi')),
+                DataColumn(label: _columnHeader('Rumpun Prodi', 'rumpun_prodi')),
+                DataColumn(label: _columnHeader('Jabatan', 'jabatan_fungsional')),
+                DataColumn(label: _columnHeader('Pendidikan', 'pendidikan_terakhir')),
+                DataColumn(label: _columnHeader('Gender', 'jenis_kelamin')),
+                DataColumn(label: _columnHeader('Status', 'status_aktivitas')),
               ],
-              rows: _dosen.asMap().entries.map((e) {
+              rows: tableRows.asMap().entries.map((e) {
                 final i = e.key;
                 final d = e.value;
                 final no = (_page - 1) * 50 + i + 1;
@@ -724,6 +867,7 @@ class _DosenPageState extends State<DosenPage> with AutomaticKeepAliveClientMixi
                   DataCell(SizedBox(width: 200, child: Text(d['nama'] ?? '', overflow: TextOverflow.ellipsis))),
                   DataCell(Text(d['nidn'] ?? '-')),
                   DataCell(SizedBox(width: 200, child: Text(d['perguruan_tinggi'] ?? '', overflow: TextOverflow.ellipsis))),
+                  DataCell(SizedBox(width: 190, child: Text(d['program_studi'] ?? '', overflow: TextOverflow.ellipsis))),
                   DataCell(SizedBox(width: 160, child: Text(d['rumpun_prodi'] ?? '', overflow: TextOverflow.ellipsis))),
                   DataCell(Text(d['jabatan_fungsional'] ?? '-')),
                   DataCell(Text(d['pendidikan_terakhir'] ?? '-')),

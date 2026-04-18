@@ -166,7 +166,7 @@ class _LoginPageState extends State<LoginPage>
         const SizedBox(height: 36),
         Text('PDDikti\nDosen Explorer', style: GoogleFonts.inter(fontSize: 44, fontWeight: FontWeight.w800, color: Colors.white, height: 1.15, letterSpacing: -0.5)),
         const SizedBox(height: 18),
-        Text('Scraping & analisis data dosen\nrumpun Ekonomi Syariah', style: GoogleFonts.inter(fontSize: 17, color: AppTheme.textSecondary, height: 1.6)),
+        Text('Scraping & analisis data dosen\nprogram studi Ekonomi Syariah', style: GoogleFonts.inter(fontSize: 17, color: AppTheme.textSecondary, height: 1.6)),
         const SizedBox(height: 40),
         _featureItem(Icons.search_rounded, 'Cari Prodi', 'Search & pilih prodi untuk scraping'),
         const SizedBox(height: 18),

@@ -370,7 +370,7 @@ class _ProdiPageState extends State<ProdiPage> with AutomaticKeepAliveClientMixi
               Wrap(spacing: 12, runSpacing: 12, children: [
                 _summaryTile('Total Prodi', '${_stats?['total_prodi'] ?? 0}', Icons.school_rounded, AppTheme.primary),
                 _summaryTile('Perguruan Tinggi', '${_stats?['total_pt'] ?? 0}', Icons.account_balance_rounded, AppTheme.info),
-                _summaryTile('Rumpun', '${_stats?['total_rumpun'] ?? 0}', Icons.category_rounded, AppTheme.accent),
+                _summaryTile('Program Studi', '${_stats?['total_rumpun'] ?? 0}', Icons.category_rounded, AppTheme.accent),
               ]),
             ]),
     );
@@ -530,7 +530,7 @@ class _ProdiPageState extends State<ProdiPage> with AutomaticKeepAliveClientMixi
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: Wrap(spacing: 10, runSpacing: 10, children: [
-        _filterDropdown('Rumpun', _selRumpun, _getOpts('rumpun'), (v) { setState(() => _selRumpun = v); _search(); }),
+        _filterDropdown('Program Studi', _selRumpun, _getOpts('rumpun'), (v) { setState(() => _selRumpun = v); _search(); }),
         _filterDropdown('Jenjang', _selJenjang, _getOpts('jenjang'), (v) { setState(() => _selJenjang = v); _search(); }),
         _filterDropdown('Akreditasi', _selAkreditasi, _getOpts('akreditasi'), (v) { setState(() => _selAkreditasi = v); _search(); }),
         _filterDropdown('PTN/PTS', _selPtnPts, _getOpts('ptn_pts'), (v) { setState(() => _selPtnPts = v); _search(); }),

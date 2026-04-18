@@ -595,7 +595,7 @@ class _DosenPageState extends State<DosenPage> with AutomaticKeepAliveClientMixi
                   runSpacing: 12,
                   children: [
                     _summaryStatTile('Total Dosen', '${_stats?['total_dosen'] ?? 0}', Icons.people_rounded, AppTheme.primary),
-                    _summaryStatTile('Rumpun Prodi', '${_stats?['total_rumpun'] ?? 0}', Icons.school_rounded, AppTheme.info),
+                    _summaryStatTile('Program Studi', '${_stats?['total_rumpun'] ?? 0}', Icons.school_rounded, AppTheme.info),
                     _summaryStatTile('Perguruan Tinggi', '${_stats?['total_pt'] ?? 0}', Icons.account_balance_rounded, AppTheme.warning),
                     _summaryStatTile('Scrape Terakhir', _formatLastScrape(_stats?['last_scrape']), Icons.schedule_rounded, AppTheme.accent),
                   ],
@@ -612,7 +612,7 @@ class _DosenPageState extends State<DosenPage> with AutomaticKeepAliveClientMixi
                     children: [
                       Expanded(
                         child: _distributionCard(
-                          'Rumpun Prodi Terbanyak',
+                          'Program Studi Terbanyak',
                           _topEntries(_stats?['by_rumpun']),
                           AppTheme.primary,
                         ),
@@ -628,7 +628,7 @@ class _DosenPageState extends State<DosenPage> with AutomaticKeepAliveClientMixi
                     ],
                   )
                 else ...[
-                  _distributionCard('Rumpun Prodi Terbanyak', _topEntries(_stats?['by_rumpun']), AppTheme.primary),
+                  _distributionCard('Program Studi Terbanyak', _topEntries(_stats?['by_rumpun']), AppTheme.primary),
                   const SizedBox(height: 16),
                   _distributionCard('Status Aktivitas', _topEntries(_stats?['by_status']), AppTheme.info),
                 ],
@@ -763,7 +763,7 @@ class _DosenPageState extends State<DosenPage> with AutomaticKeepAliveClientMixi
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: Wrap(spacing: 10, runSpacing: 10, children: [
-        _filterDropdown('Rumpun', _selRumpun, _getOpts('rumpun'), (v) {
+        _filterDropdown('Program Studi', _selRumpun, _getOpts('rumpun'), (v) {
           setState(() => _selRumpun = v);
           _search();
         }),
@@ -852,7 +852,7 @@ class _DosenPageState extends State<DosenPage> with AutomaticKeepAliveClientMixi
                 DataColumn(label: _columnHeader('NIDN', 'nidn')),
                 DataColumn(label: _columnHeader('Perguruan Tinggi', 'perguruan_tinggi')),
                 DataColumn(label: _columnHeader('Program Studi', 'program_studi')),
-                DataColumn(label: _columnHeader('Rumpun Prodi', 'rumpun_prodi')),
+                DataColumn(label: _columnHeader('Program Studi', 'rumpun_prodi')),
                 DataColumn(label: _columnHeader('Jabatan', 'jabatan_fungsional')),
                 DataColumn(label: _columnHeader('Pendidikan', 'pendidikan_terakhir')),
                 DataColumn(label: _columnHeader('Gender', 'jenis_kelamin')),

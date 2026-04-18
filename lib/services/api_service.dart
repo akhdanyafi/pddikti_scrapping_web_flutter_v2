@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiService {
-  static const String baseUrl = 'https://api-pddikti-scrapping.widiyanto.web.id';
+  static const String baseUrl = 'https://api-pddiktiv2-scrapping.widiyanto.web.id';
 
   static String? _token;
 

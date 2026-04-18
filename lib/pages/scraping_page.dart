@@ -97,7 +97,7 @@ class _ScrapingPageState extends State<ScrapingPage> with AutomaticKeepAliveClie
   Future<void> _startScraping() async {
     if (_selectedRumpun.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pilih minimal 1 rumpun prodi untuk scraping'), backgroundColor: AppTheme.warning),
+        const SnackBar(content: Text('Pilih minimal 1 program studi untuk scraping'), backgroundColor: AppTheme.warning),
       );
       return;
     }
@@ -168,7 +168,7 @@ class _ScrapingPageState extends State<ScrapingPage> with AutomaticKeepAliveClie
         Row(children: [
           const Icon(Icons.search_rounded, color: AppTheme.primary, size: 22),
           const SizedBox(width: 10),
-          Text('Pilih Rumpun Prodi', style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
+          Text('Pilih Program Studi', style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
           const Spacer(),
           if (_selectedRumpun.isNotEmpty)
             Container(
@@ -183,7 +183,7 @@ class _ScrapingPageState extends State<ScrapingPage> with AutomaticKeepAliveClie
           controller: _searchCtl,
           onChanged: (v) => setState(() => _searchQuery = v),
           decoration: InputDecoration(
-            hintText: 'Cari nama rumpun prodi... (contoh: "Ekonomi Syariah")',
+            hintText: 'Cari nama program studi... (contoh: "Ekonomi Syariah")',
             prefixIcon: const Icon(Icons.search, size: 20),
             suffixIcon: _searchQuery.isNotEmpty ? IconButton(
               icon: const Icon(Icons.close, size: 18),

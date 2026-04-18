@@ -4,10 +4,8 @@ import 'package:google_fonts/google_fonts.dart';
 import '../services/scraping_state.dart';
 import '../theme/app_theme.dart';
 import 'dashboard_page.dart';
-import 'dashboard_prodi_page.dart';
 import 'scraping_page.dart';
 import 'dosen_page.dart';
-import 'prodi_page.dart';
 import 'admin_page.dart';
 
 class AppShell extends StatefulWidget {
@@ -26,11 +24,9 @@ class _AppShellState extends State<AppShell> {
 
   List<_NavItem> get _items {
     final list = <_NavItem>[
-      _NavItem(Icons.dashboard_rounded, 'Dashboard Dosen'),
-      _NavItem(Icons.pie_chart_rounded, 'Dashboard Prodi'),
+      _NavItem(Icons.dashboard_rounded, 'Dashboard'),
       _NavItem(Icons.search_rounded, 'Scraping'),
       _NavItem(Icons.people_rounded, 'Data Dosen'),
-      _NavItem(Icons.school_rounded, 'Data Prodi'),
     ];
     if (isAdmin) list.add(_NavItem(Icons.admin_panel_settings_rounded, 'Admin'));
     return list;
@@ -39,11 +35,9 @@ class _AppShellState extends State<AppShell> {
   Widget _page() {
     switch (_pageIdx) {
       case 0: return const DashboardPage();
-      case 1: return const DashboardProdiPage();
-      case 2: return const ScrapingPage();
-      case 3: return const DosenPage();
-      case 4: return const ProdiPage();
-      case 5: return isAdmin ? const AdminPage() : const DashboardPage();
+      case 1: return const ScrapingPage();
+      case 2: return const DosenPage();
+      case 3: return isAdmin ? const AdminPage() : const DashboardPage();
       default: return const DashboardPage();
     }
   }

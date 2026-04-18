@@ -56,7 +56,7 @@ class _DashboardPageState extends State<DashboardPage> with AutomaticKeepAliveCl
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('Dashboard', style: GoogleFonts.inter(fontSize: isWide ? 28 : 22, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
             const SizedBox(height: 4),
-            Text('Statistik data dosen rumpun Ekonomi Syariah', style: GoogleFonts.inter(fontSize: 14, color: AppTheme.textSecondary)),
+            Text('Statistik data dosen program studi Ekonomi Syariah', style: GoogleFonts.inter(fontSize: 14, color: AppTheme.textSecondary)),
             const SizedBox(height: 24),
             // Stat cards
             _statGrid(isMid, isWide),
@@ -94,7 +94,7 @@ class _DashboardPageState extends State<DashboardPage> with AutomaticKeepAliveCl
     final lastScrape = _stats!['last_scrape'];
     final cards = [
       _StatCard('Total Dosen', _fmtNum(total), Icons.people_rounded, AppTheme.primary, AppTheme.primaryGradient),
-      _StatCard('Rumpun Prodi', _fmtNum(rumpun), Icons.school_rounded, AppTheme.accent, AppTheme.accentGradient),
+      _StatCard('Program Studi', _fmtNum(rumpun), Icons.school_rounded, AppTheme.accent, AppTheme.accentGradient),
       _StatCard('Perguruan Tinggi', _fmtNum(pt), Icons.business_rounded, AppTheme.info, const LinearGradient(colors: [Color(0xFF42A5F5), Color(0xFF1E88E5)])),
       _StatCard('Last Scrape', lastScrape != null ? _fmtDate(lastScrape) : 'Belum pernah', Icons.schedule_rounded, AppTheme.warning, const LinearGradient(colors: [Color(0xFFFF9800), Color(0xFFF57C00)])),
     ];
@@ -134,14 +134,14 @@ class _DashboardPageState extends State<DashboardPage> with AutomaticKeepAliveCl
 
   Widget _rumpunChart() {
     final Map<String, dynamic> byRumpun = Map<String, dynamic>.from(_stats!['by_rumpun'] ?? {});
-    if (byRumpun.isEmpty) return _emptyChart('Distribusi Per Rumpun');
+    if (byRumpun.isEmpty) return _emptyChart('Distribusi Per Program Studi');
     final sorted = byRumpun.entries.toList()..sort((a, b) => (b.value as int).compareTo(a.value as int));
     final colors = [
       const Color(0xFF00BFA6), const Color(0xFF7C4DFF), const Color(0xFF42A5F5), const Color(0xFFFF9800),
       const Color(0xFFE040FB), const Color(0xFF66BB6A), const Color(0xFFEF5350), const Color(0xFF26C6DA),
       const Color(0xFFFFCA28), const Color(0xFFAB47BC), const Color(0xFF8D6E63), const Color(0xFF78909C),
     ];
-    return _chartCard('Distribusi Per Rumpun', SizedBox(
+    return _chartCard('Distribusi Per Program Studi', SizedBox(
       height: sorted.length * 42.0 + 20,
       child: BarChart(BarChartData(
         alignment: BarChartAlignment.spaceAround,
